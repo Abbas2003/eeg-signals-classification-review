@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EEG Signal Classification — Literature Review Table</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #2d3748;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --accent4: #ffa657;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #6e7681;
+    --anxiety: rgba(88, 166, 255, 0.12);
+    --attention: rgba(63, 185, 80, 0.12);
+    --both: rgba(210, 168, 255, 0.12);
+    --review: rgba(255, 166, 87, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent3), transparent);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-anxiety { background: var(--accent); }
+  .dot-attention { background: var(--accent2); }
+  .dot-both { background: var(--accent3); }
+  .dot-review { background: var(--accent4); }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 1100px;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  th {
+    padding: 1rem 0.85rem;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th:first-child { border-radius: 12px 0 0 0; }
+  th:last-child { border-radius: 0 12px 0 0; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(45,55,72,0.5);
+    transition: background 0.15s ease;
+  }
+
+  tbody tr:hover { background: rgba(88,166,255,0.04); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tr.anxiety { background: var(--anxiety); }
+  tr.attention { background: var(--attention); }
+  tr.both { background: var(--both); }
+  tr.review { background: var(--review); }
+
+  td {
+    padding: 0.85rem 0.85rem;
+    vertical-align: top;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  td:first-child {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .author-cell {
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .year-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin: 0.1rem 0.1rem 0.1rem 0;
+    white-space: nowrap;
+  }
+
+  .tag-blue { background: rgba(88,166,255,0.15); color: #79c0ff; border: 1px solid rgba(88,166,255,0.25); }
+  .tag-green { background: rgba(63,185,80,0.15); color: #56d364; border: 1px solid rgba(63,185,80,0.25); }
+  .tag-purple { background: rgba(210,168,255,0.15); color: #d2a8ff; border: 1px solid rgba(210,168,255,0.25); }
+  .tag-orange { background: rgba(255,166,87,0.15); color: #ffa657; border: 1px solid rgba(255,166,87,0.25); }
+  .tag-red { background: rgba(248,81,73,0.15); color: #f85149; border: 1px solid rgba(248,81,73,0.25); }
+  .tag-teal { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25); }
+
+  .acc {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+
+  .acc-high { color: #56d364; }
+  .acc-mid { color: #ffa657; }
+  .acc-na { color: var(--text-dim); font-size: 0.72rem; }
+
+  .focus-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .focus-anxiety { background: rgba(88,166,255,0.15); color: #79c0ff; border: 1px solid rgba(88,166,255,0.3); }
+  .focus-attention { background: rgba(63,185,80,0.15); color: #56d364; border: 1px solid rgba(63,185,80,0.3); }
+  .focus-both { background: rgba(210,168,255,0.15); color: #d2a8ff; border: 1px solid rgba(210,168,255,0.3); }
+  .focus-review { background: rgba(255,166,87,0.15); color: #ffa657; border: 1px solid rgba(255,166,87,0.3); }
+
+  .ref-num {
+    display: inline-block;
+    width: 24px; height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .small-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  footer {
+    margin-top: 2.5rem;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .col-ref { width: 4%; }
+  .col-author { width: 12%; }
+  .col-year { width: 4%; }
+  .col-focus { width: 8%; }
+  .col-preproc { width: 16%; }
+  .col-features { width: 17%; }
+  .col-algo { width: 18%; }
+  .col-acc { width: 8%; }
+  .col-notes { width: 13%; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EEG Signal Classification<br>Literature Review</h1>
+  <p class="subtitle">Preprocessing · Feature Extraction · ML/DL Classification · Anxiety &amp; Attention Detection</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-anxiety"></div> Anxiety Detection</div>
+  <div class="legend-item"><div class="legend-dot dot-attention"></div> Attention Detection</div>
+  <div class="legend-item"><div class="legend-dot dot-both"></div> Emotion / Multi-class</div>
+  <div class="legend-item"><div class="legend-dot dot-review"></div> Review / Survey Paper</div>
+</div>
+
+<div class="table-wrapper">
+<table>
+  <thead>
+    <tr>
+      <th class="col-ref">Ref #</th>
+      <th class="col-author">Author(s)</th>
+      <th class="col-year">Year</th>
+      <th class="col-focus">Focus</th>
+      <th class="col-preproc">Preprocessing / Signal Processing</th>
+      <th class="col-features">Feature Extraction</th>
+      <th class="col-algo">ML / DL Algorithm(s)</th>
+      <th class="col-acc">Best Acc.</th>
+      <th class="col-notes">Key Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- ROW 1 -->
+    <tr class="anxiety">
+      <td><span class="ref-num">1</span></td>
+      <td class="author-cell">Muhammad &amp; Al-Ahmadi</td>
+      <td class="year-cell">2022</td>
+      <td><span class="focus-badge focus-anxiety">Anxiety</span></td>
+      <td>
+        <span class="tag tag-blue">Bandpass Filter</span>
+        <span class="tag tag-blue">Ocular Artifact Removal</span>
+        <span class="tag tag-blue">Muscular Artifact Removal</span>
+        <span class="tag tag-blue">Statistical Channel Selection</span>
+        <div class="small-text" style="margin-top:0.4rem">DASPS database (23 subjects); EEG noise filtered; statistically significant electrodes selected for binary &amp; 4-level classification</div>
+      </td>
+      <td>
+        <span class="tag tag-green">Frequency Domain Features</span>
+        <span class="tag tag-green">Theta Band Power</span>
+        <span class="tag tag-green">Beta Band Power</span>
+        <span class="tag tag-green">Feature Selection (subset)</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">Random Forest (RF)</span>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">KNN</span>
+        <span class="tag tag-purple">LDA</span>
+        <span class="tag tag-purple">Naïve Bayes</span>
+      </td>
+      <td><span class="acc acc-high">94.90%</span><br><span class="small-text">(binary)</span></td>
+      <td class="small-text">PLoS ONE (2022). Best: RF with only 9–10 features. 2-level &amp; 4-level anxiety. Theta+Beta bands outperformed all others.</td>
+    </tr>
+
+    <!-- ROW 2 -->
+    <tr class="anxiety">
+      <td><span class="ref-num">2</span></td>
+      <td class="author-cell">Aldayel &amp; Al-Nafjan</td>
+      <td class="year-cell">2024</td>
+      <td><span class="focus-badge focus-anxiety">Anxiety</span></td>
+      <td>
+        <span class="tag tag-blue">Standard EEG Preprocessing</span>
+        <span class="tag tag-blue">Artifact Removal</span>
+        <span class="tag tag-blue">Epoching</span>
+        <div class="small-text" style="margin-top:0.4rem">DASPS dataset; HAM-A &amp; SAM labeling; signal segmented into epochs for feature extraction</div>
+      </td>
+      <td>
+        <span class="tag tag-green">DWT (Discrete Wavelet Transform)</span>
+        <span class="tag tag-green">PSD (Power Spectral Density)</span>
+        <span class="tag tag-green">Valence-Arousal Features</span>
+        <span class="tag tag-green">Time-Frequency Features</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">Random Forest (RF)</span>
+        <span class="tag tag-purple">AdaBoost Bagging</span>
+        <span class="tag tag-purple">Gradient Bagging</span>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">KNN</span>
+        <span class="tag tag-purple">LDA</span>
+      </td>
+      <td><span class="acc acc-high">~90%+</span><br><span class="small-text">(ensemble)</span></td>
+      <td class="small-text">PeerJ CS (2024). Compared HAM-A vs SAM labeling. DWT outperformed PSD. Ensemble methods &gt; classical classifiers. Two anxiety levels (anxious vs calm).</td>
+    </tr>
+
+    <!-- ROW 3 -->
+    <tr class="both">
+      <td><span class="ref-num">3</span></td>
+      <td class="author-cell">Siuly, Li &amp; Zhang</td>
+      <td class="year-cell">2016</td>
+      <td><span class="focus-badge focus-both">EEG Analysis (Book)</span></td>
+      <td>
+        <span class="tag tag-blue">Bandpass Filtering</span>
+        <span class="tag tag-blue">Notch Filter (50/60 Hz)</span>
+        <span class="tag tag-blue">ICA (Independent Component Analysis)</span>
+        <span class="tag tag-blue">EOG/EMG Artifact Removal</span>
+        <span class="tag tag-blue">Re-referencing</span>
+      </td>
+      <td>
+        <span class="tag tag-green">FFT (Fast Fourier Transform)</span>
+        <span class="tag tag-green">Wavelet Transform</span>
+        <span class="tag tag-green">AR (Autoregressive) Model</span>
+        <span class="tag tag-green">Time-domain Stats</span>
+        <span class="tag tag-green">Entropy Features</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">ANN</span>
+        <span class="tag tag-purple">LDA</span>
+        <span class="tag tag-purple">Bayesian Classifier</span>
+        <span class="tag tag-purple">KNN</span>
+      </td>
+      <td><span class="acc acc-na">N/A<br>(book)</span></td>
+      <td class="small-text">Springer Book (2016). Comprehensive EEG processing pipeline covering BCI, epilepsy, sleep, emotion. Canonical reference for EEG ML methods.</td>
+    </tr>
+
+    <!-- ROW 4 -->
+    <tr class="review">
+      <td><span class="ref-num">4</span></td>
+      <td class="author-cell">Rajya Lakshmi, Prasad &amp; Chandra Prakash</td>
+      <td class="year-cell">2014</td>
+      <td><span class="focus-badge focus-review">Survey</span></td>
+      <td>
+        <span class="tag tag-blue">CAR (Common Average Reference)</span>
+        <span class="tag tag-blue">Surface Laplacian (SL)</span>
+        <span class="tag tag-blue">ICA</span>
+        <span class="tag tag-blue">PCA</span>
+        <span class="tag tag-blue">Adaptive Filtering (LMS)</span>
+      </td>
+      <td>
+        <span class="tag tag-green">ICA Components</span>
+        <span class="tag tag-green">PCA Dimensions</span>
+        <span class="tag tag-green">Frequency Band Power</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">ICA-based Classification</span>
+        <span class="tag tag-purple">PCA-based Classification</span>
+        <span class="tag tag-purple">BCI Paradigms</span>
+      </td>
+      <td><span class="acc acc-na">Survey<br>(no single acc.)</span></td>
+      <td class="small-text">IJARCSSE 2014. Compares ICA vs CAR vs SL vs PCA for artifact removal &amp; feature extraction. ICA: best for large datasets; PCA: best dimensionality reduction.</td>
+    </tr>
+
+    <!-- ROW 5 -->
+    <tr class="review">
+      <td><span class="ref-num">5</span></td>
+      <td class="author-cell">Islam, Ahmed et al.</td>
+      <td class="year-cell">2023</td>
+      <td><span class="focus-badge focus-review">Review</span></td>
+      <td>
+        <span class="tag tag-blue">Bandpass / Notch Filtering</span>
+        <span class="tag tag-blue">ICA / PCA</span>
+        <span class="tag tag-blue">Wavelet Denoising</span>
+        <span class="tag tag-blue">ASR (Artifact Subspace Reconstruction)</span>
+        <span class="tag tag-blue">Epoching &amp; Baseline Correction</span>
+      </td>
+      <td>
+        <span class="tag tag-green">Time-domain (mean, variance, skewness)</span>
+        <span class="tag tag-green">Frequency-domain (PSD, FFT)</span>
+        <span class="tag tag-green">Time-Frequency (DWT, STFT, CWT)</span>
+        <span class="tag tag-green">Nonlinear (entropy, fractal)</span>
+        <span class="tag tag-green">Connectivity Features</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">RF</span>
+        <span class="tag tag-purple">CNN</span>
+        <span class="tag tag-purple">LSTM</span>
+        <span class="tag tag-purple">CNN-LSTM Hybrid</span>
+        <span class="tag tag-purple">Transformer</span>
+      </td>
+      <td><span class="acc acc-na">Review<br>(various)</span></td>
+      <td class="small-text">Sensors 2023. Most comprehensive modern EEG review. Covers full pipeline: acquisition → denoising → feature engineering → classification. Identifies DL as dominant trend.</td>
+    </tr>
+
+    <!-- ROW 6 -->
+    <tr class="both">
+      <td><span class="ref-num">6</span></td>
+      <td class="author-cell">Al-Ezzi et al.</td>
+      <td class="year-cell">2020</td>
+      <td><span class="focus-badge focus-anxiety">Anxiety / ERP</span></td>
+      <td>
+        <span class="tag tag-blue">Bandpass Filter (0.1–40 Hz)</span>
+        <span class="tag tag-blue">ICA Artifact Removal</span>
+        <span class="tag tag-blue">Re-referencing</span>
+        <span class="tag tag-blue">Epoch Segmentation</span>
+      </td>
+      <td>
+        <span class="tag tag-green">Event-Related Potentials (ERP)</span>
+        <span class="tag tag-green">ERP Components (N200, P300)</span>
+        <span class="tag tag-green">Brain Connectivity (coherence)</span>
+        <span class="tag tag-green">Frequency Band Power (Alpha, Theta)</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">LDA</span>
+        <span class="tag tag-purple">Logistic Regression</span>
+        <span class="tag tag-purple">ANN</span>
+      </td>
+      <td><span class="acc acc-mid">~85%</span><br><span class="small-text">(varies)</span></td>
+      <td class="small-text">Biomedical Signal Processing & Control (2020). Reviews EEG+ERP for Social Anxiety Disorder (SAD). Alpha asymmetry &amp; theta power most discriminative features.</td>
+    </tr>
+
+    <!-- ROW 7 -->
+    <tr class="attention">
+      <td><span class="ref-num">7</span></td>
+      <td class="author-cell">Al-Nafjan &amp; Aldayel</td>
+      <td class="year-cell">2022</td>
+      <td><span class="focus-badge focus-attention">Attention</span></td>
+      <td>
+        <span class="tag tag-blue">EEG Signal Segmentation</span>
+        <span class="tag tag-blue">Bandpass Filtering</span>
+        <span class="tag tag-blue">Artifact Rejection</span>
+      </td>
+      <td>
+        <span class="tag tag-green">PSD (Power Spectral Density)</span>
+        <span class="tag tag-green">FFT-based Attention Index</span>
+        <span class="tag tag-green">Theta/Alpha/Beta Band Ratios</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">Random Forest (RF)</span>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">KNN</span>
+      </td>
+      <td><span class="acc acc-high">96%</span><br><span class="small-text">(RF)</span></td>
+      <td class="small-text">Cited in PeerJ CS (2024). Online student attention detection. RF outperformed SVM &amp; KNN. Theta/Alpha ratio key attention biomarker.</td>
+    </tr>
+
+    <!-- ROW 8 -->
+    <tr class="both">
+      <td><span class="ref-num">8</span></td>
+      <td class="author-cell">Baghdadi, Aribi et al.</td>
+      <td class="year-cell">2019–21</td>
+      <td><span class="focus-badge focus-anxiety">Anxiety</span></td>
+      <td>
+        <span class="tag tag-blue">DASPS Database</span>
+        <span class="tag tag-blue">Psychological Stimulation Protocol</span>
+        <span class="tag tag-blue">Standard EEG Preprocessing</span>
+        <span class="tag tag-blue">Artifact Removal</span>
+      </td>
+      <td>
+        <span class="tag tag-green">DWT (Time-Frequency)</span>
+        <span class="tag tag-green">PSD (Frequency Domain)</span>
+        <span class="tag tag-green">Time-domain Features</span>
+        <span class="tag tag-green">Valence-Arousal Dimensions</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">SVM</span>
+        <span class="tag tag-purple">KNN</span>
+        <span class="tag tag-purple">ANN</span>
+        <span class="tag tag-purple">RF</span>
+      </td>
+      <td><span class="acc acc-mid">~83%</span><br><span class="small-text">(DWT+SVM)</span></td>
+      <td class="small-text">Creators of the DASPS dataset. Found DWT + frequency features best for anxiety. Dataset used by refs 1 &amp; 2. 4 anxiety levels labeled.</td>
+    </tr>
+
+    <!-- ROW 9 -->
+    <tr class="both">
+      <td><span class="ref-num">9</span></td>
+      <td class="author-cell">Various (Deep Learning Era)</td>
+      <td class="year-cell">2021–23</td>
+      <td><span class="focus-badge focus-both">Emotion / Anxiety</span></td>
+      <td>
+        <span class="tag tag-blue">Bandpass Filter (1–45 Hz)</span>
+        <span class="tag tag-blue">ICA</span>
+        <span class="tag tag-blue">Euclidean Alignment</span>
+        <span class="tag tag-blue">Epoch Segmentation (2s windows)</span>
+        <span class="tag tag-blue">Normalization</span>
+      </td>
+      <td>
+        <span class="tag tag-green">Raw EEG (end-to-end DL)</span>
+        <span class="tag tag-green">STFT Spectrograms</span>
+        <span class="tag tag-green">CWT Maps</span>
+        <span class="tag tag-green">Graph-based Connectivity</span>
+        <span class="tag tag-green">Spatial-Temporal Features</span>
+      </td>
+      <td>
+        <span class="tag tag-purple">CNN</span>
+        <span class="tag tag-purple">LSTM</span>
+        <span class="tag tag-purple">CNN-LSTM Hybrid</span>
+        <span class="tag tag-purple">BiLSTM</span>
+        <span class="tag tag-purple">Graph Neural Network (GNN)</span>
+        <span class="tag tag-purple">Transformer / Attention</span>
+      </td>
+      <td><span class="acc acc-high">96–97%</span><br><span class="small-text">(DEAP, STC-CNN)</span></td>
+      <td class="small-text">State-of-art DL approaches on DEAP/SEED datasets. CNN handles spatial, LSTM handles temporal features. GNNs model inter-channel connectivity. Transformer-based models emerging.</td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+<!-- METHODOLOGY SUMMARY -->
+<div style="margin-top:2.5rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem;">
+
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem;">
+    <div style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:0.75rem;">① Preprocessing Pipeline</div>
+    <div class="small-text" style="color:var(--text);">
+      <b>Standard Steps:</b><br>
+      1. Bandpass filter (typically 0.5–40 Hz or 1–45 Hz)<br>
+      2. Notch filter (50/60 Hz power line)<br>
+      3. Artifact removal (ICA, PCA, or threshold-based)<br>
+      4. EOG/EMG artifact rejection<br>
+      5. Re-referencing (average, linked mastoid, or CSD)<br>
+      6. Epoch segmentation (1–4s windows with overlap)<br>
+      7. Baseline correction
+    </div>
+  </div>
+
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem;">
+    <div style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent2); margin-bottom:0.75rem;">② Feature Extraction Methods</div>
+    <div class="small-text" style="color:var(--text);">
+      <b>Frequency Domain:</b> PSD, FFT, band power (δ,θ,α,β,γ)<br>
+      <b>Time-Frequency:</b> DWT, CWT, STFT spectrograms<br>
+      <b>Time Domain:</b> mean, variance, skewness, kurtosis<br>
+      <b>Nonlinear:</b> sample entropy, Hjorth parameters<br>
+      <b>Connectivity:</b> coherence, phase-locking value<br>
+      <b>DL (end-to-end):</b> raw signal or 2D spectrogram input
+    </div>
+  </div>
+
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem;">
+    <div style="font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent3); margin-bottom:0.75rem;">③ ML / DL Classification</div>
+    <div class="small-text" style="color:var(--text);">
+      <b>Classical ML:</b> SVM (most common), KNN, LDA, Naïve Bayes, RF<br>
+      <b>Ensemble:</b> Random Forest, AdaBoost, Gradient Boosting<br>
+      <b>Deep Learning:</b> CNN (spatial), LSTM/BiLSTM (temporal)<br>
+      <b>Hybrid:</b> CNN-LSTM, CNN-BiLSTM<br>
+      <b>Advanced:</b> Graph NN, Transformers, Attention mechanisms<br>
+      <b>Key bands for anxiety:</b> Theta (4–8 Hz) + Beta (13–30 Hz)<br>
+      <b>Key bands for attention:</b> Theta/Alpha ratio
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Compiled from: Muhammad &amp; Al-Ahmadi 2022 (PLoS ONE) · Aldayel &amp; Al-Nafjan 2024 (PeerJ CS) · Islam et al. 2023 (Sensors) · Rajya Lakshmi et al. 2014 (IJARCSSE) · Siuly et al. 2016 (Springer) · Baghdadi et al. 2019–21 (DASPS)</p>
+</footer>
+
+</body>
+</html>
